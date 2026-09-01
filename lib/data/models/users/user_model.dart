@@ -1,8 +1,8 @@
 class UserModel {
   final String id;
   final String username;
-  final String email;
-  final String passwordHash;
+  final String telephone;
+  final String passwordHash; // Stocke le code PIN à 6 chiffres
   final String role; // 'administrateur', 'collecteur', 'eleveur'
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -10,7 +10,7 @@ class UserModel {
   UserModel({
     required this.id,
     required this.username,
-    required this.email,
+    required this.telephone,
     required this.passwordHash,
     required this.role,
     required this.createdAt,
@@ -21,13 +21,11 @@ class UserModel {
   // 1. CONVERTIR VERS / DEPUIS SQLITE (Map)
   // ==========================================
 
-// Transforme un objet Dart en Map (clé/valeur) pour l'enregistrer dans SQLite
-
   Map<String, dynamic> toMap() {
     return {
       'id': id,
       'nom_utilisateur': username,     
-      'email': email,
+      'email': telephone, // Stocké dans la colonne SQLite 
       'mot_de_passe_hash': passwordHash, 
       'role': role,
       'date_creation': createdAt.toIso8601String(), 
@@ -35,15 +33,14 @@ class UserModel {
     };
   }
 
-  // Crée l'objet UserModel à partir des données de SQLite
   factory UserModel.fromMap(Map<String, dynamic> map) {
     return UserModel(
       id: map['id'] as String,
-      username: map['nom_utilisateur'] as String, 
-       email: map['email'] as String,     
-      passwordHash: map['mot_de_passe_hash'] as String, 
+      username: map['nom_utilisateur'] as String,
+      telephone: (map['email'] ?? map['telephone'] ?? '') as String,
+      passwordHash: map['mot_de_passe_hash'] as String,
       role: map['role'] as String,
-      createdAt: DateTime.parse(map['date_creation'] as String), 
+      createdAt: DateTime.parse(map['date_creation'] as String),
       updatedAt: DateTime.parse(map['date_mise_a_jour'] as String),
     );
   }
@@ -51,9 +48,6 @@ class UserModel {
   // ==========================================
   // 2. CONVERTIR VERS / DEPUIS L'API (JSON)
   // ==========================================
-
-  // Ces méthodes servent à la communication avec FastAPI
-  // Convertit l'objet en Map pour l'envoi en JSON à l'API
 
   Map<String, dynamic> toJson() => toMap();
 

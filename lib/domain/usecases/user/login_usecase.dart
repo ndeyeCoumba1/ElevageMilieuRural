@@ -6,16 +6,12 @@ class LoginUseCase {
 
   LoginUseCase(this._repository);
 
-  // Vérifie si l'utilisateur existe dans notre base SQLite locale
-  // et si son mot de passe correspond.
-  // (Plus tard, nous modifierons cette méthode pour se connecter en ligne via FastAPI
-  // et enregistrer ensuite l'utilisateur dans SQLite si la connexion réussit).
-  Future<UserModel?> call(String email, String password) async {
-    final utilisateur = await _repository.obtenirUtilisateurParEmail(email);
+  Future<UserModel?> call(String telephone, String codePin) async {
+    final utilisateur = await _repository.obtenirUtilisateurParTelephone(telephone);
     
-    if (utilisateur != null && utilisateur.passwordHash == password) {
+    if (utilisateur != null && utilisateur.passwordHash == codePin) {
       return utilisateur;
     }
-    return null; // Connexion échouée
+    return null;
   }
 }

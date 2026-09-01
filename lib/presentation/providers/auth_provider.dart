@@ -1,27 +1,35 @@
 import 'package:flutter/material.dart';
 import '../../../domain/usecases/user/login_usecase.dart';
+import '../../../domain/usecases/user/register_usecase.dart';
 import '../../../data/models/users/user_model.dart';
 
 class AuthProvider extends ChangeNotifier {
   final LoginUseCase _loginUseCase;
+  final RegisterUseCase _registerUseCase;
 
   UserModel? _currentUser;
   bool _isLoading = false;
   String? _errorMessage;
 
-  AuthProvider(this._loginUseCase);
+  AuthProvider(this._loginUseCase, this._registerUseCase);
 
   UserModel? get currentUser => _currentUser;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
-  Future<bool> login(String email, String password) async {
+  // Efface les anciens messages d'erreur lors du changement d'écran
+  void clearError() {
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  Future<bool> login(String telephone, String codePin) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final user = await _loginUseCase(email, password);
+      final user = await _loginUseCase(telephone, codePin);
 
       if (user != null) {
         _currentUser = user;
@@ -29,7 +37,7 @@ class AuthProvider extends ChangeNotifier {
         notifyListeners();
         return true;
       } else {
-        _errorMessage = "Email ou mot de passe incorrect.";
+        _errorMessage = "Numéro de téléphone ou code PIN incorrect.";
         _isLoading = false;
         notifyListeners();
         return false;
@@ -42,8 +50,28 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> register(UserModel user) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _registerUseCase(user);
+      _currentUser = user;
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = "Une erreur est survenue lors de l'inscription.";
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
   void logout() {
     _currentUser = null;
+    _errorMessage = null;
     notifyListeners();
   }
 }

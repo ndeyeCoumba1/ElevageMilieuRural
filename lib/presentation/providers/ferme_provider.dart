@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../data/datasources/local/dao/ferme_dao.dart';
 import '../../../domain/usecases/ferme/ajouter_ferme_usecase.dart';
 import '../../../domain/usecases/ferme/obtenir_fermes_usecase.dart';
 import '../../../data/models/ferme/ferme_model.dart';
@@ -6,6 +7,7 @@ import '../../../data/models/ferme/ferme_model.dart';
 class FermeProvider extends ChangeNotifier {
   final AjouterFermeUseCase _ajouterFermeUseCase;
   final ObtenirFermesUseCase _obtenirFermesUseCase;
+  final FermeDao _fermeDao = FermeDao();
 
   List<FermeModel> _fermes = [];
   bool _isLoading = false;
@@ -48,6 +50,23 @@ class FermeProvider extends ChangeNotifier {
     } catch (e) {
       _errorMessage = "Erreur lors de l'enregistrement de la ferme.";
       _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  // Activer ou désactiver la traite de lait sur une ferme existante
+  Future<bool> mettreAJourProduitLait(
+    String farmId,
+    String farmerId,
+    bool produitLait,
+  ) async {
+    try {
+      await _fermeDao.mettreAJourProduitLait(farmId, produitLait);
+      await chargerFermes(farmerId);
+      return true;
+    } catch (e) {
+      _errorMessage = "Impossible de modifier l'option production laitière.";
       notifyListeners();
       return false;
     }

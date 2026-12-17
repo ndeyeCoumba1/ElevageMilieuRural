@@ -7,6 +7,7 @@ class FermeModel {
   final double? longitude;
   final double? totalArea; // superficie_totale
   final String type;       // type_ferme ('bovin', 'ovin', etc.)
+  final bool produitLait;  // produit_lait (la ferme trait du lait ou non)
   final bool isSynced;     // est_synchronise
   final DateTime updatedAt; // date_mise_a_jour
 
@@ -19,6 +20,7 @@ class FermeModel {
     this.longitude,
     this.totalArea,
     required this.type,
+    this.produitLait = false,
     this.isSynced = false, // Par défaut une nouvelle ferme locale n'est pas synchronisée
     required this.updatedAt,
   });
@@ -39,6 +41,7 @@ class FermeModel {
       'longitude': longitude,
       'superficie_totale': totalArea,
       'type_ferme': type,
+      'produit_lait': produitLait ? 1 : 0,
       'est_synchronise': isSynced ? 1 : 0, // conversion bool -> int (SQLite)
       'date_mise_a_jour': updatedAt.toIso8601String(),
     };
@@ -47,15 +50,17 @@ class FermeModel {
   // Crée un objet FermeModel à partir des données de SQLite
   // Remarque : L'entier 'est_synchronise' (0 ou 1) est converti en booléen
   factory FermeModel.fromMap(Map<String, dynamic> map) {
+    final rawLait = map['produit_lait'];
     return FermeModel(
       id: map['id'] as String,
       farmerId: map['id_eleveur'] as String,
       name: map['nom_ferme'] as String,
       description: map['description'] as String?,
-      latitude: map['latitude'] as double?,
-      longitude: map['longitude'] as double?,
-      totalArea: map['superficie_totale'] as double?,
+      latitude: (map['latitude'] as num?)?.toDouble(),
+      longitude: (map['longitude'] as num?)?.toDouble(),
+      totalArea: (map['superficie_totale'] as num?)?.toDouble(),
       type: map['type_ferme'] as String,
+      produitLait: rawLait == true || rawLait == 1,
       isSynced: (map['est_synchronise'] as int) == 1, // conversion int -> bool
       updatedAt: DateTime.parse(map['date_mise_a_jour'] as String),
     );

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import '../../../core/services/audio_guide_service.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/language_selector_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -104,13 +106,53 @@ class _LoginScreenState extends State<LoginScreen> {
                     );
                   },
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      // Sélecteur de langue + bouton d'aide vocale (Wolof / Pulaar / Sérère / Français)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const LanguageSelectorButton(darkStyle: false),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: () => AudioGuideService.play(
+                              context,
+                              audioKey: 'connexion',
+                              fallbackText:
+                                  "Entrez votre numéro de téléphone, votre code secret à 6 chiffres, puis appuyez sur Se connecter.",
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF176030),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.volume_up_rounded, color: Colors.white, size: 18),
+                                  SizedBox(width: 6),
+                                  Text(
+                                    "Écouter l'aide",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+
                       // 2. Titre et sous-titre de bienvenue
                       const Text(
                         "Bienvenue !",
@@ -298,15 +340,19 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 16),
 
-                      // 6. Séparateur "ou" et lien d'inscription
+                      // 6. Séparateur "ou" et bouton rouge S'inscrire
                       Row(
                         children: [
                           Expanded(child: Divider(color: Colors.grey.shade300)),
                           const Padding(
                             padding: EdgeInsets.symmetric(horizontal: 12.0),
                             child: Text(
-                              "ou",
-                              style: TextStyle(color: Colors.grey, fontSize: 12),
+                              "Pas encore de compte ?",
+                              style: TextStyle(
+                                color: Colors.black54,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                           Expanded(child: Divider(color: Colors.grey.shade300)),
@@ -314,31 +360,28 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 12),
 
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Text("Pas encore de compte ? "),
-                          GestureDetector(
-                            onTap: () {
-                              authProvider.clearError();
-                              Navigator.pushNamed(context, '/register');
-                            },
-                            child: const Row(
-                              children: [
-                                Text(
-                                  "S'inscrire",
-                                  style: TextStyle(
-                                    color: Color(0xFF2C4A2E),
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Icon(Icons.chevron_right, size: 18, color: Color(0xFF2C4A2E)),
-                              ],
-                            ),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          AudioGuideService.stop();
+                          authProvider.clearError();
+                          Navigator.pushNamed(context, '/register');
+                        },
+                        icon: const Icon(Icons.person_add_alt_1_rounded, color: Colors.white, size: 21),
+                        label: const Text(
+                          "S'inscrire",
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFC62828),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
                           ),
-                        ],
+                          elevation: 2,
+                        ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 24),
                     ],
                   ),
                 ),

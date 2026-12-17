@@ -73,4 +73,21 @@ class FermeDao{
       whereArgs: [idFerme],
     );
   }
+
+  // ==========================================
+  // 6. Activer / désactiver la production laitière d'une ferme
+  // ==========================================
+  Future<void> mettreAJourProduitLait(String idFerme, bool produitLait) async {
+    final db = await _appDb.database;
+    await db.update(
+      'fermes',
+      {
+        'produit_lait': produitLait ? 1 : 0,
+        'est_synchronise': 0,
+        'date_mise_a_jour': DateTime.now().toIso8601String(),
+      },
+      where: 'id = ?',
+      whereArgs: [idFerme],
+    );
+  }
 }

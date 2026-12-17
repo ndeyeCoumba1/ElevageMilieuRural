@@ -5,7 +5,6 @@ import 'package:path_provider/path_provider.dart';
 
 class AppDatabase {
   // 1. Design Pattern Singleton
-  // Permet de s'assurer qu'une SEULE connexion à la base de données est ouverte en même temps dans l'application.
   static final AppDatabase _instance = AppDatabase._internal();
   static Database? _database;
 
@@ -15,31 +14,53 @@ class AppDatabase {
     return _instance;
   }
 
-  // Getter pour récupérer la connexion active
   Future<Database> get database async {
     if (_database != null) return _database!;
     _database = await _initDatabase();
     return _database!;
   }
 
-  // 2. Initialisation de la base de données
+  // 2. Initialisation de la base de données (version 3 avec production laitière)
   Future<Database> _initDatabase() async {
-    // Récupère le dossier sécurisé pour stocker les fichiers de l'application sur le téléphone (Android / iOS)
     final dossierDocument = await getApplicationDocumentsDirectory();
     final cheminBase = join(dossierDocument.path, 'elevage_rural.db');
 
-    // Ouvre le fichier de la base de données et exécute la fonction _onCreate si le fichier n'existe pas
     return await openDatabase(
       cheminBase,
-      version: 1,
+      version: 3,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
   }
 
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      try {
+        await db.execute("ALTER TABLE animaux ADD COLUMN sexe TEXT NOT NULL DEFAULT 'Femelle'");
+      } catch (_) {}
+    }
+    if (oldVersion < 3) {
+      try {
+        await db.execute("ALTER TABLE fermes ADD COLUMN produit_lait INTEGER NOT NULL DEFAULT 0");
+      } catch (_) {}
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS productions_lait (
+          id TEXT PRIMARY KEY,
+          id_ferme TEXT NOT NULL,
+          id_animal TEXT,
+          date_traite TEXT NOT NULL,
+          periode TEXT NOT NULL DEFAULT 'Matin',
+          quantite_litres REAL NOT NULL,
+          destination TEXT,
+          observations TEXT,
+          est_synchronise INTEGER NOT NULL DEFAULT 0,
+          date_mise_a_jour TEXT NOT NULL
+        )
+      ''');
+    }
+  }
+
   // 3. Création des tables en français
-  // SQLite ne possédant pas de types "Date" ou "Booléen" natifs :
-  // - Les dates sont stockées en format TEXT (ex: "2026-08-04T12:00:00")
-  // - Les booléens (Vrai/Faux) sont stockés en INTEGER (0 = Faux, 1 = Vrai)
   Future<void> _onCreate(Database db, int version) async {
     // Table Utilisateurs
     await db.execute('''
@@ -65,18 +86,20 @@ class AppDatabase {
         longitude REAL,
         superficie_totale REAL,
         type_ferme TEXT NOT NULL,
+        produit_lait INTEGER NOT NULL DEFAULT 0,
         est_synchronise INTEGER NOT NULL DEFAULT 0,
         date_mise_a_jour TEXT NOT NULL
       )
     ''');
 
-    // Table Animaux
+    // Table Animaux (avec colonne sexe : 'Femelle' ou 'Mâle')
     await db.execute('''
       CREATE TABLE animaux (
         id TEXT PRIMARY KEY,
         id_ferme TEXT NOT NULL,
         numero_boucle TEXT NOT NULL,
         type_animal TEXT NOT NULL,
+        sexe TEXT NOT NULL DEFAULT 'Femelle',
         race TEXT NOT NULL,
         date_naissance TEXT NOT NULL,
         id_mere TEXT,
@@ -111,6 +134,22 @@ class AppDatabase {
         date_naissance TEXT NOT NULL,
         taille_portee INTEGER NOT NULL,
         issue_naissance TEXT NOT NULL,
+        est_synchronise INTEGER NOT NULL DEFAULT 0,
+        date_mise_a_jour TEXT NOT NULL
+      )
+    ''');
+
+    // Table Productions de Lait (Traites)
+    await db.execute('''
+      CREATE TABLE productions_lait (
+        id TEXT PRIMARY KEY,
+        id_ferme TEXT NOT NULL,
+        id_animal TEXT,
+        date_traite TEXT NOT NULL,
+        periode TEXT NOT NULL DEFAULT 'Matin',
+        quantite_litres REAL NOT NULL,
+        destination TEXT,
+        observations TEXT,
         est_synchronise INTEGER NOT NULL DEFAULT 0,
         date_mise_a_jour TEXT NOT NULL
       )

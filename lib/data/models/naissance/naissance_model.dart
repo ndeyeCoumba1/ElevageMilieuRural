@@ -3,8 +3,8 @@ class NaissanceModel {
   final String farmId;       // id_ferme
   final String motherId;     // id_mere (mère biologique)
   final DateTime birthDate;  // date_naissance
-  final int nombreEnfants;      // taille_portee (nombre de petits)
-  final String issueNaissance;      // issue_naissance ('vivant', 'mort_ne')
+  final int nombreEnfants;   // taille_portee (nombre de petits)
+  final String issueNaissance; // issue_naissance ('Vivant', 'Mort-né', etc.)
   final bool isSynced;       // est_synchronise
   final DateTime updatedAt;  // date_mise_a_jour
 
@@ -13,7 +13,7 @@ class NaissanceModel {
     required this.farmId,
     required this.motherId,
     required this.birthDate,
-    required this.nombreEnfants ,
+    required this.nombreEnfants,
     required this.issueNaissance,
     this.isSynced = false,
     required this.updatedAt,
@@ -29,7 +29,7 @@ class NaissanceModel {
       'id_ferme': farmId,
       'id_mere': motherId,
       'date_naissance': birthDate.toIso8601String(),
-      'nombre_enfants': nombreEnfants,
+      'taille_portee': nombreEnfants,
       'issue_naissance': issueNaissance,
       'est_synchronise': isSynced ? 1 : 0,
       'date_mise_a_jour': updatedAt.toIso8601String(),
@@ -42,8 +42,8 @@ class NaissanceModel {
       farmId: map['id_ferme'] as String,
       motherId: map['id_mere'] as String,
       birthDate: DateTime.parse(map['date_naissance'] as String),
-      nombreEnfants: map['nombreEnfants'] as int,
-      issueNaissance: map['issueNaissance'] as String,
+      nombreEnfants: map['taille_portee'] as int,
+      issueNaissance: map['issue_naissance'] as String,
       isSynced: (map['est_synchronise'] as int) == 1,
       updatedAt: DateTime.parse(map['date_mise_a_jour'] as String),
     );

@@ -30,6 +30,8 @@ dependencies:
   # Utilitaires (Génération d'UUID pour le hors-ligne et formatage)
   uuid: ^4.2.1
   intl: ^0.20.2
+  image_picker: ^1.0.7
+  audioplayers: ^6.1.0
   
   # Gestion des langues nationales (Sénégal) et traductions
   flutter_localizations:
@@ -61,8 +63,54 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
-  # DÉCLARATION DU LOGO :
+  # DÉCLARATION DES IMAGES :
   assets:
+    - assets/images/
     - assets/images/logo.png
+    - assets/images/naissance_banner.png
+    - assets/images/mes_fermes.jpg
+    - assets/images/mon_cheptel.jpg
+    - assets/images/naissances.jpg
+    - assets/images/vaccinations.png
+    - assets/images/ajouter_ferme_banner.jpg
+    - assets/images/type_bovins.jpg
+    - assets/images/type_caprins.jpg
+    - assets/images/type_ovins.jpg
+    - assets/images/type_avicoles.jpg
+    - assets/images/type_mixte.jpg
+    - assets/images/race_balibali.jpg
+    - assets/images/race_peulpeul.jpg
+    - assets/images/race_djallonke.jpg
+    - assets/images/race_touabire.jpg
+    - assets/images/race_gobra.jpg
+    - assets/images/race_ndama.jpg
+    - assets/images/race_djakore.jpg
+    - assets/images/race_montbeliarde.jpg
+    - assets/images/race_chevre_sahel.jpg
+    - assets/images/race_chevre_djallonke.jpg
+    - assets/images/race_chevre_guerra.jpg
+    - assets/images/race_chevre_maradi.jpg
+    - assets/images/race_pondeuse.jpg
+    - assets/images/race_poulet_local.jpg
+    - assets/images/race_poulet_chair.jpg
+    - assets/images/race_pintade.jpg
+    - assets/images/race_dinde.jpg
+    - assets/images/race_canard.jpg
+    - assets/images/race_guzerat.png
+    - assets/images/issue_vivants.jpg
+    - assets/images/issue_mortnes.png
+    - assets/images/production_lait.jpg
+    # DÉCLARATION DES AUDIOS (Wolof) :
+    - assets/audio/wo/
+    - assets/audio/wo/accueil.wav
+    - assets/audio/wo/connexion.wav
+    - assets/audio/wo/mes_fermes.wav
+    - assets/audio/wo/ajouter_ferme.wav
+    - assets/audio/wo/mon_cheptel.wav
+    - assets/audio/wo/ajouter_animal.wav
+    - assets/audio/wo/naissances.wav
+    - assets/audio/wo/declarer_naissance.wav
+    - assets/audio/wo/production_lait.wav
+    - assets/audio/wo/ajouter_lait.wav
 
  

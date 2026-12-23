@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import topbarFerme from '../../assets/topbar-ferme.jpg';
 
 const pageTitles = {
   '/dashboard': {
@@ -31,32 +32,42 @@ export default function Topbar() {
   const meta = pageTitles[pathname] || pageTitles['/dashboard'];
 
   return (
-    <header className="obs-topbar d-flex align-items-center justify-content-between gap-3">
-      <div className="d-flex align-items-center gap-3">
-        <button
-          className="btn btn-outline-success d-lg-none rounded-3"
-          type="button"
-          data-bs-toggle="offcanvas"
-          data-bs-target="#mobileSidebar"
-          aria-controls="mobileSidebar"
-        >
-          <i className="bi bi-list fs-5"></i>
-        </button>
-        <div>
-          <h1 className="h5 fw-bold mb-0 text-dark">{meta.title}</h1>
-          <small className="text-muted d-none d-sm-block">{meta.subtitle}</small>
-        </div>
-      </div>
+    <header className="obs-topbar">
+      {/* Image panoramique sur toute la largeur du bandeau */}
+      <img
+        src={topbarFerme}
+        alt="Ferme et animaux d'élevage"
+        className="obs-topbar-img"
+      />
+      <div className="obs-topbar-fade" />
 
-      <div className="d-flex align-items-center gap-2">
-        <span className="badge rounded-pill badge-readonly px-3 py-2 d-none d-md-inline-flex align-items-center gap-1">
-          <i className="bi bi-shield-check"></i>
-          Espace Superviseur
-        </span>
-        <span className="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2 fw-semibold">
-          <i className="bi bi-person-badge me-1"></i>
-          {user?.nom || 'Superviseur'}
-        </span>
+      <div className="position-relative d-flex align-items-center justify-content-between gap-3 w-100" style={{ zIndex: 2 }}>
+        <div className="d-flex align-items-center gap-3 obs-topbar-text">
+          <button
+            className="btn btn-outline-success d-lg-none rounded-3 bg-white"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#mobileSidebar"
+            aria-controls="mobileSidebar"
+          >
+            <i className="bi bi-list fs-5"></i>
+          </button>
+          <div>
+            <div className="d-flex flex-wrap align-items-center gap-2">
+              <h1 className="h5 fw-bold mb-0" style={{ color: '#114b1e', textShadow: '0 1px 2px rgba(255,255,255,0.8)' }}>
+                <span className="me-1" aria-hidden="true">👋</span>
+                Bonjour, {user?.nom || 'Superviseur'} !
+              </h1>
+              <span className="badge rounded-pill badge-readonly px-2 py-1 d-none d-sm-inline-flex align-items-center gap-1 shadow-sm">
+                <i className="bi bi-shield-check"></i>
+                Espace Superviseur
+              </span>
+            </div>
+            <small className="fw-semibold d-block mt-1" style={{ color: '#175428', textShadow: '0 1px 2px rgba(255,255,255,0.8)' }}>
+              {meta.title} — <span className="fw-medium" style={{ color: '#24482d' }}>{meta.subtitle}</span>
+            </small>
+          </div>
+        </div>
       </div>
     </header>
   );

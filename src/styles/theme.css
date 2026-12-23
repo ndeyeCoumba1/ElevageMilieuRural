@@ -24,7 +24,9 @@ body {
 /* Sidebar latérale fixe sur desktop */
 .obs-sidebar {
   width: var(--sidebar-width);
-  min-height: 100vh;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
   background: linear-gradient(180deg, var(--pastoral-dark) 0%, var(--pastoral-primary) 60%, #1d7536 100%);
   color: #ffffff;
   position: fixed;
@@ -32,6 +34,41 @@ body {
   left: 0;
   z-index: 1030;
   box-shadow: 4px 0 18px rgba(18, 82, 36, 0.14);
+}
+
+.obs-sidebar-profile-card {
+  background: rgba(14, 68, 28, 0.62);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+.obs-sidebar-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(215, 240, 220, 0.85);
+  color: #14532d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.obs-sidebar-logout-btn {
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  padding: 0.42rem 0.9rem;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.obs-sidebar-logout-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.75);
+  color: #ffffff;
 }
 
 .obs-main-wrapper {
@@ -53,7 +90,7 @@ body {
 .obs-nav-link {
   color: rgba(255, 255, 255, 0.85);
   border-radius: 12px;
-  padding: 0.72rem 1rem;
+  padding: 0.56rem 0.9rem;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -74,14 +111,49 @@ body {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
-/* Topbar */
+/* Topbar panoramique pastorale (pleine largeur) */
 .obs-topbar {
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8e2;
-  padding: 0.75rem 1.5rem;
-  position: sticky;
-  top: 0;
+  background-color: #e4f2e7;
+  border-bottom: 1px solid #cde2d0;
+  padding: 0 1.5rem;
+  height: 168px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
   z-index: 1020;
+  box-shadow: 0 4px 14px rgba(18, 82, 36, 0.06);
+}
+
+.obs-topbar-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.obs-topbar-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(242, 249, 244, 0.86) 0%,
+    rgba(242, 249, 244, 0.68) 24%,
+    rgba(242, 249, 244, 0.14) 38%,
+    rgba(242, 249, 244, 0) 48%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (min-width: 768px) {
+  .obs-topbar-text {
+    max-width: 55%;
+  }
 }
 
 /* Cartes personnalisées Bootstrap */
@@ -140,7 +212,107 @@ body {
 .obs-login-card {
   border-radius: 24px;
   border: none;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.obs-login-visual {
+  min-height: 230px;
+}
+
+@media (min-width: 768px) {
+  .obs-login-visual {
+    min-height: 500px;
+  }
+}
+
+.obs-login-pill {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  color: #ffffff;
+  font-size: 0.78rem;
+}
+
+.obs-brand-overlay {
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.obs-brand-title {
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.obs-brand-country {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #ffd54f;
+}
+
+.obs-brand-line-green {
+  height: 2.5px;
+  width: 38px;
+  background-color: #4ade80;
+  border-radius: 2px;
+}
+
+.obs-brand-line-red {
+  height: 2.5px;
+  width: 38px;
+  background-color: #ef5350;
+  border-radius: 2px;
+}
+
+.obs-brand-slogan {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #e8f5e9;
+}
+
+.obs-brand-divider {
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.obs-pillar-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.obs-pillar-title {
+  font-size: 0.63rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.obs-pillar-sub {
+  font-size: 0.6rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+@keyframes obsArrowMove {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+.obs-moving-arrow {
+  display: inline-block;
+  animation: obsArrowMove 1.2s ease-in-out infinite;
 }
 
 /* Tableaux Bootstrap adoucis */

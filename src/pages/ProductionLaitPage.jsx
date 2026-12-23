@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BarChart,
   Bar,
@@ -8,13 +8,31 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
-import { observatoireApi } from '../services/api';
+import { supervisionApi } from '../services/api';
 import KpiCard from '../components/ui/KpiCard';
 import ExportCsvButton from '../components/ui/ExportCsvButton';
+
+const REGIONS_SENEGAL = [
+  'Dakar',
+  'Diourbel',
+  'Fatick',
+  'Kaffrine',
+  'Kaolack',
+  'Kédougou',
+  'Kolda',
+  'Louga',
+  'Matam',
+  'Saint-Louis',
+  'Sédhiou',
+  'Tambacounda',
+  'Thiès',
+  'Ziguinchor',
+];
 
 export default function ProductionLaitPage() {
   const [zonesLait, setZonesLait] = useState([]);
   const [overview, setOverview] = useState(null);
+  const [toutesRegions, setToutesRegions] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -23,8 +41,8 @@ export default function ProductionLaitPage() {
       setLoading(true);
       try {
         const [lait, ov] = await Promise.all([
-          observatoireApi.getProductionLait(),
-          observatoireApi.getOverview(),
+          supervisionApi.getProductionLait(),
+          supervisionApi.getOverview(),
         ]);
         setZonesLait(lait);
         setOverview(ov);
@@ -38,6 +56,21 @@ export default function ProductionLaitPage() {
 
   const totalTraites = zonesLait.reduce((sum, z) => sum + (z.nb_traites || 0), 0);
   const totalLitres = overview?.litres_lait_total ?? 0;
+
+  const chartData = useMemo(() => {
+    if (!toutesRegions) return zonesLait;
+    const map = new Map(zonesLait.map((z) => [z.zone, z]));
+    const rows = REGIONS_SENEGAL.map(
+      (reg) => map.get(reg) || { zone: reg, nb_traites: 0, total_litres: 0 }
+    );
+    // Ajoute d'éventuelles zones hors liste officielle
+    for (const z of zonesLait) {
+      if (!REGIONS_SENEGAL.includes(z.zone)) {
+        rows.push(z);
+      }
+    }
+    return rows;
+  }, [zonesLait, toutesRegions]);
 
   return (
     <div>
@@ -85,27 +118,54 @@ export default function ProductionLaitPage() {
         <div className="row g-3">
           <div className="col-12 col-lg-7">
             <div className="obs-card p-3 p-md-4 h-100">
-              <h2 className="h6 fw-bold mb-1">Production de lait par zone (Litres)</h2>
-              <small className="text-muted d-block mb-3">
-                Comparaison des volumes collectés dans les zones agro-pastorales
-              </small>
-              {zonesLait.length === 0 ? (
+              <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                  <h2 className="h6 fw-bold mb-1">Production de lait par région du Sénégal (Litres)</h2>
+                  <small className="text-muted d-block">
+                    Volumes collectés selon la localisation des fermes
+                  </small>
+                </div>
+                <div className="btn-group btn-group-sm" role="group">
+                  <button
+                    type="button"
+                    className={`btn ${toutesRegions ? 'btn-primary' : 'btn-outline-primary'}`}
+                    onClick={() => setToutesRegions(true)}
+                  >
+                    14 régions
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn ${!toutesRegions ? 'btn-primary' : 'btn-outline-primary'}`}
+                    onClick={() => setToutesRegions(false)}
+                  >
+                    Actives ({zonesLait.length})
+                  </button>
+                </div>
+              </div>
+              {chartData.length === 0 ? (
                 <div className="text-center text-muted py-5 small">
                   Aucune traite de lait synchronisée pour le moment.
                 </div>
               ) : (
-                <div style={{ width: '100%', height: 300 }}>
+                <div style={{ width: '100%', height: 330 }}>
                   <ResponsiveContainer>
-                    <BarChart data={zonesLait} margin={{ top: 10, right: 16, left: -8, bottom: 5 }}>
+                    <BarChart data={chartData} margin={{ top: 10, right: 16, left: -8, bottom: 20 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e9ecef" />
-                      <XAxis dataKey="zone" tick={{ fontSize: 12 }} />
+                      <XAxis
+                        dataKey="zone"
+                        interval={0}
+                        angle={-35}
+                        textAnchor="end"
+                        height={68}
+                        tick={{ fontSize: 11 }}
+                      />
                       <YAxis tick={{ fontSize: 12 }} />
                       <Tooltip formatter={(val) => [`${val} L`, 'Volume']} />
                       <Bar
                         dataKey="total_litres"
                         name="Litres collectés"
                         fill="#0277bd"
-                        radius={[8, 8, 0, 0]}
+                        radius={[6, 6, 0, 0]}
                       />
                     </BarChart>
                   </ResponsiveContainer>
@@ -118,14 +178,14 @@ export default function ProductionLaitPage() {
             <div className="obs-card p-3 p-md-4 h-100">
               <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <div>
-                  <h2 className="h6 fw-bold mb-0">Détail par zone</h2>
+                  <h2 className="h6 fw-bold mb-0">Détail par région</h2>
                   <small className="text-muted">Traites et volumes cumulés</small>
                 </div>
                 <ExportCsvButton
                   data={zonesLait}
-                  filename="production_lait_par_zone.csv"
+                  filename="production_lait_par_region.csv"
                   columns={[
-                    { key: 'zone', label: 'Zone' },
+                    { key: 'zone', label: 'Région' },
                     { key: 'nb_traites', label: 'Nombre de traites' },
                     { key: 'total_litres', label: 'Total (Litres)' },
                   ]}
@@ -141,7 +201,7 @@ export default function ProductionLaitPage() {
                   <table className="table obs-table align-middle mb-0">
                     <thead>
                       <tr>
-                        <th>Zone</th>
+                        <th>Région</th>
                         <th className="text-center">Traites</th>
                         <th className="text-end">Total (L)</th>
                       </tr>

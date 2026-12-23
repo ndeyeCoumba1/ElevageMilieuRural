@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
-import { observatoireApi } from '../services/api';
+import { supervisionApi } from '../services/api';
 
 const SENEGAL_CENTER = [14.4974, -14.4524];
 
@@ -30,7 +30,7 @@ export default function CarteFermesPage() {
     (async () => {
       setLoading(true);
       try {
-        const data = await observatoireApi.getCarte();
+        const data = await supervisionApi.getCarte();
         setFermes(data);
       } catch (err) {
         setError(err.response?.data?.detail || 'Erreur lors du chargement de la carte.');

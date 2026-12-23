@@ -8,7 +8,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
-import { observatoireApi } from '../services/api';
+import { supervisionApi } from '../services/api';
 import KpiCard from '../components/ui/KpiCard';
 import ExportCsvButton from '../components/ui/ExportCsvButton';
 
@@ -24,9 +24,9 @@ export default function VeilleSanitairePage() {
       setLoading(true);
       try {
         const [mal, vac, ov] = await Promise.all([
-          observatoireApi.getMaladies(),
-          observatoireApi.getCouvertureVaccinale().catch(() => []),
-          observatoireApi.getOverview(),
+          supervisionApi.getMaladies(),
+          supervisionApi.getCouvertureVaccinale().catch(() => []),
+          supervisionApi.getOverview(),
         ]);
         setMaladies(mal);
         setVaccins(vac);

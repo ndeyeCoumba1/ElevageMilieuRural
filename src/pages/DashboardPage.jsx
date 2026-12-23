@@ -13,7 +13,7 @@ import {
   Pie,
   Cell,
 } from 'recharts';
-import { observatoireApi } from '../services/api';
+import { supervisionApi } from '../services/api';
 import KpiCard from '../components/ui/KpiCard';
 
 const PIE_COLORS = ['#176030', '#2e9e4f', '#0277bd', '#f39c12', '#7e57c2', '#607d8b'];
@@ -32,11 +32,11 @@ export default function DashboardPage() {
     setError('');
     try {
       const [ov, zones, esp, vac, mal] = await Promise.all([
-        observatoireApi.getOverview(),
-        observatoireApi.getParZone(),
-        observatoireApi.getRepartitionEspeces().catch(() => []),
-        observatoireApi.getCouvertureVaccinale().catch(() => []),
-        observatoireApi.getMaladies(),
+        supervisionApi.getOverview(),
+        supervisionApi.getParZone(),
+        supervisionApi.getRepartitionEspeces().catch(() => []),
+        supervisionApi.getCouvertureVaccinale().catch(() => []),
+        supervisionApi.getMaladies(),
       ]);
       setOverview(ov);
       setParZone(zones);

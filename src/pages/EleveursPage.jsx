@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { observatoireApi } from '../services/api';
+import { supervisionApi } from '../services/api';
 import ExportCsvButton from '../components/ui/ExportCsvButton';
 
 export default function EleveursPage() {
@@ -13,7 +13,7 @@ export default function EleveursPage() {
     (async () => {
       setLoading(true);
       try {
-        const data = await observatoireApi.getEleveurs();
+        const data = await supervisionApi.getEleveurs();
         setEleveurs(data);
       } catch (err) {
         setError(err.response?.data?.detail || 'Impossible de charger la liste des éleveurs.');

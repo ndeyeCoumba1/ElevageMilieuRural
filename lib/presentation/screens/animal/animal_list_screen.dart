@@ -4,8 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/constants/elevage_rules.dart';
 import '../../../core/services/audio_guide_service.dart';
 import '../../../data/models/animal/animal_model.dart';
+import '../../../data/models/ferme/ferme_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/ferme_provider.dart';
 import '../../providers/animal_provider.dart';
@@ -23,8 +25,6 @@ class _AnimalListScreenState extends State<AnimalListScreen> {
   String _selectedFilter = 'Tous';
   String _searchQuery = '';
   Map<String, String> _customPhotos = {};
-
-  final List<String> _filters = ['Tous', 'Bovins', 'Ovins', 'Caprins', 'Volailles', 'Malades'];
 
   Future<void> _chargerPhotosPerso() async {
     final prefs = await SharedPreferences.getInstance();
@@ -633,8 +633,20 @@ class _AnimalListScreenState extends State<AnimalListScreen> {
     return type;
   }
 
-  List<AnimalModel> _filterAnimaux(List<AnimalModel> all) {
+  List<String> _filtersPourFerme(FermeModel? ferme) {
+    if (ferme == null || ElevageRules.estFermeMixte(ferme.type)) {
+      return const ['Tous', 'Bovins', 'Ovins', 'Caprins', 'Volailles', 'Malades'];
+    }
+    final autorisees = ElevageRules.especesAutoriseesPourFerme(ferme.type);
+    return ['Tous', autorisees.first, 'Malades'];
+  }
+
+  List<AnimalModel> _filterAnimaux(List<AnimalModel> all, FermeModel? ferme) {
     return all.where((a) {
+      if (ferme != null && !ElevageRules.animalAutoriseDansFerme(a.type, ferme.type)) {
+        return false;
+      }
+
       if (_searchQuery.isNotEmpty) {
         final q = _searchQuery.toLowerCase();
         final matchTag = a.earTag.toLowerCase().contains(q);
@@ -657,7 +669,19 @@ class _AnimalListScreenState extends State<AnimalListScreen> {
     final fermeProvider = context.watch<FermeProvider>();
     final animalProvider = context.watch<AnimalProvider>();
     final fermes = fermeProvider.fermes;
-    final filteredAnimaux = _filterAnimaux(animalProvider.animaux);
+
+    FermeModel? currentFerme;
+    for (final f in fermes) {
+      if (f.id == _selectedFarmId) {
+        currentFerme = f;
+        break;
+      }
+    }
+
+    final filtersDisponibles = _filtersPourFerme(currentFerme);
+    final activeFilter =
+        filtersDisponibles.contains(_selectedFilter) ? _selectedFilter : 'Tous';
+    final filteredAnimaux = _filterAnimaux(animalProvider.animaux, currentFerme);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF6F7F4),
@@ -668,11 +692,11 @@ class _AnimalListScreenState extends State<AnimalListScreen> {
           // ====================================================
           _buildCurvedHeader(context),
 
-          // Sélecteur rapide de ferme si l'éleveur a plusieurs fermes
-          if (fermes.length > 1)
+          // Bandeau ferme active + sélecteur si plusieurs fermes
+          if (fermes.isNotEmpty)
             Container(
               margin: const EdgeInsets.fromLTRB(14, 4, 14, 0),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
                 color: const Color(0xFFE7F5E8),
                 borderRadius: BorderRadius.circular(16),
@@ -686,34 +710,48 @@ class _AnimalListScreenState extends State<AnimalListScreen> {
                     style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                   ),
                   Expanded(
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: _selectedFarmId,
-                        isDense: true,
-                        isExpanded: true,
-                        items: fermes.map((f) {
-                          return DropdownMenuItem(
-                            value: f.id,
-                            child: Text(
-                              f.name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFF123C1E),
-                                fontSize: 13.5,
-                              ),
+                    child: fermes.length > 1
+                        ? DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              value: _selectedFarmId,
+                              isDense: true,
+                              isExpanded: true,
+                              items: fermes.map((f) {
+                                final labelType =
+                                    f.type.toLowerCase().contains('avicole') ? 'Volailles' : f.type;
+                                return DropdownMenuItem(
+                                  value: f.id,
+                                  child: Text(
+                                    "${f.name} ($labelType)",
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w900,
+                                      color: Color(0xFF123C1E),
+                                      fontSize: 13.5,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                              onChanged: (farmId) {
+                                if (farmId != null) {
+                                  setState(() {
+                                    _selectedFarmId = farmId;
+                                    _selectedFilter = 'Tous';
+                                  });
+                                  context.read<AnimalProvider>().chargerAnimaux(farmId);
+                                }
+                              },
                             ),
-                          );
-                        }).toList(),
-                        onChanged: (farmId) {
-                          if (farmId != null) {
-                            setState(() {
-                              _selectedFarmId = farmId;
-                            });
-                            context.read<AnimalProvider>().chargerAnimaux(farmId);
-                          }
-                        },
-                      ),
-                    ),
+                          )
+                        : Text(
+                            "${currentFerme?.name ?? fermes.first.name} (${(currentFerme?.type ?? fermes.first.type).toLowerCase().contains('avicole') ? 'Volailles' : (currentFerme?.type ?? fermes.first.type)})",
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF123C1E),
+                              fontSize: 13.5,
+                            ),
+                          ),
                   ),
                 ],
               ),
@@ -806,7 +844,7 @@ class _AnimalListScreenState extends State<AnimalListScreen> {
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
-                      value: _selectedFilter,
+                      value: activeFilter,
                       icon: const Padding(
                         padding: EdgeInsets.only(left: 4),
                         child: Icon(
@@ -815,7 +853,7 @@ class _AnimalListScreenState extends State<AnimalListScreen> {
                           size: 22,
                         ),
                       ),
-                      items: _filters.map((f) {
+                      items: filtersDisponibles.map((f) {
                         return DropdownMenuItem(
                           value: f,
                           child: Row(

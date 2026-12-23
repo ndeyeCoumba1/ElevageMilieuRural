@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
+import '../../../core/constants/elevage_rules.dart';
 import '../../../core/services/audio_guide_service.dart';
 import '../../../data/datasources/local/dao/animal_dao.dart';
 import '../../../data/models/animal/animal_model.dart';
@@ -264,11 +265,12 @@ class _AjouterAnimalScreenState extends State<AjouterAnimalScreen> {
           final animalProv = context.read<AnimalProvider>();
           await fermeProv.chargerFermes(userId);
           if (fermeProv.fermes.isNotEmpty && mounted) {
-            final firstFarmId = fermeProv.fermes.first.id;
+            final firstFerme = fermeProv.fermes.first;
             setState(() {
-              _selectedFarmId = firstFarmId;
+              _selectedFarmId = firstFerme.id;
+              _appliquerEspecePourFerme(firstFerme);
             });
-            await animalProv.chargerAnimaux(firstFarmId);
+            await animalProv.chargerAnimaux(firstFerme.id);
           }
         }
       }
@@ -323,6 +325,24 @@ class _AjouterAnimalScreenState extends State<AjouterAnimalScreen> {
       }
     }
     return _getImageForType(_selectedType);
+  }
+
+  void _appliquerEspecePourFerme(FermeModel ferme) {
+    final autorisees = ElevageRules.especesAutoriseesPourFerme(ferme.type);
+    if (!autorisees.contains(_selectedType)) {
+      _selectedType = autorisees.first;
+      final defaultRaces = _racesParEspece[_selectedType];
+      if (defaultRaces != null && defaultRaces.isNotEmpty) {
+        _selectedRace = defaultRaces.first['name']!;
+      }
+      if (_selectedType == 'Volailles') {
+        _poidsController.text = '1.5';
+      } else if (_selectedType == 'Bovins') {
+        _poidsController.text = '180';
+      } else {
+        _poidsController.text = '35';
+      }
+    }
   }
 
   void _ajusterPoids(double delta) {
@@ -416,6 +436,7 @@ class _AjouterAnimalScreenState extends State<AjouterAnimalScreen> {
                             _selectedFarmId = f.id;
                             _selectedMereId = null;
                             _selectedPereId = null;
+                            _appliquerEspecePourFerme(f);
                           });
                           Navigator.pop(ctx);
                           await animalProv.chargerAnimaux(f.id);
@@ -684,6 +705,18 @@ class _AjouterAnimalScreenState extends State<AjouterAnimalScreen> {
       }
     }
 
+    final especesAutorisees = ElevageRules.especesAutoriseesPourFerme(currentFerme?.type);
+    final especesAffichees = _especesList
+        .where((e) => especesAutorisees.contains(e['value']))
+        .toList();
+    if (!especesAutorisees.contains(_selectedType) && especesAffichees.isNotEmpty) {
+      _selectedType = especesAffichees.first['value']!;
+      final defaultRaces = _racesParEspece[_selectedType];
+      if (defaultRaces != null && defaultRaces.isNotEmpty) {
+        _selectedRace = defaultRaces.first['name']!;
+      }
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFF3F4EE),
       // ====================================================
@@ -947,11 +980,11 @@ class _AjouterAnimalScreenState extends State<AjouterAnimalScreen> {
                     ),
                     const SizedBox(height: 10),
                     Row(
-                      children: _especesList.map((esp) {
-                        final String val = esp['value']!;
-                        final bool isSelected = _selectedType == val;
-                        return Expanded(
-                          child: Padding(
+                      children: [
+                        ...especesAffichees.map((esp) {
+                          final String val = esp['value']!;
+                          final bool isSelected = _selectedType == val;
+                          final Widget card = Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 3),
                             child: GestureDetector(
                               onTap: () {
@@ -1044,9 +1077,32 @@ class _AjouterAnimalScreenState extends State<AjouterAnimalScreen> {
                                 ),
                               ),
                             ),
+                          );
+                          return especesAffichees.length == 1
+                              ? SizedBox(width: 112, child: card)
+                              : Expanded(child: card);
+                        }),
+                        if (especesAffichees.length == 1)
+                          Expanded(
+                            child: Container(
+                              margin: const EdgeInsets.only(left: 10),
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF1F8F2),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: const Color(0xFFC8E6C9)),
+                              ),
+                              child: Text(
+                                "Ferme spécialisée (${especesAffichees.first['label']}) : seule cette espèce est autorisée.",
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF1B5E20),
+                                ),
+                              ),
+                            ),
                           ),
-                        );
-                      }).toList(),
+                      ],
                     ),
                   ],
                 ),
@@ -1524,6 +1580,7 @@ class _AjouterAnimalScreenState extends State<AjouterAnimalScreen> {
                             const SizedBox(height: 6),
                             DropdownButtonFormField<String?>(
                               initialValue: _selectedMereId,
+                              isExpanded: true,
                               decoration: InputDecoration(
                                 labelText: "Mère (Femelles de la ferme)",
                                 prefixIcon: const Icon(Icons.female_rounded, color: Color(0xFF157A2E)),
@@ -1535,12 +1592,18 @@ class _AjouterAnimalScreenState extends State<AjouterAnimalScreen> {
                               items: [
                                 const DropdownMenuItem<String?>(
                                   value: null,
-                                  child: Text("Non spécifiée"),
+                                  child: Text(
+                                    "Non spécifiée",
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                                 ...femelles.map((f) {
                                   return DropdownMenuItem<String?>(
                                     value: f.id,
-                                    child: Text("${f.earTag} (${f.race})"),
+                                    child: Text(
+                                      "${f.earTag} (${f.race})",
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   );
                                 }),
                               ],
@@ -1549,6 +1612,7 @@ class _AjouterAnimalScreenState extends State<AjouterAnimalScreen> {
                             const SizedBox(height: 10),
                             DropdownButtonFormField<String?>(
                               initialValue: _selectedPereId,
+                              isExpanded: true,
                               decoration: InputDecoration(
                                 labelText: "Père (Mâles de la ferme)",
                                 prefixIcon: const Icon(Icons.male_rounded, color: Color(0xFF157A2E)),
@@ -1560,12 +1624,18 @@ class _AjouterAnimalScreenState extends State<AjouterAnimalScreen> {
                               items: [
                                 const DropdownMenuItem<String?>(
                                   value: null,
-                                  child: Text("Non spécifié"),
+                                  child: Text(
+                                    "Non spécifié",
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                                 ...males.map((m) {
                                   return DropdownMenuItem<String?>(
                                     value: m.id,
-                                    child: Text("${m.earTag} (${m.race})"),
+                                    child: Text(
+                                      "${m.earTag} (${m.race})",
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   );
                                 }),
                               ],

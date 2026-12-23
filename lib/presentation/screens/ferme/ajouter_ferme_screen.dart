@@ -110,8 +110,8 @@ class _AjouterFermeScreenState extends State<AjouterFermeScreen> {
       'image': 'assets/images/type_ovins.jpg',
     },
     {
-      'label': 'Avicoles',
-      'value': 'Avicoles',
+      'label': 'Volailles',
+      'value': 'Volailles',
       'emoji': '🐓',
       'image': 'assets/images/type_avicoles.jpg',
     },
@@ -736,7 +736,7 @@ class _AjouterFermeScreenState extends State<AjouterFermeScreen> {
                               onTap: () {
                                 setState(() {
                                   _selectedType = val;
-                                  if (val == 'Avicoles') {
+                                  if (val == 'Volailles' || val == 'Avicoles') {
                                     _produitLait = false;
                                   }
                                 });
